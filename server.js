@@ -12,11 +12,12 @@ app.use(cors());
 app.use(express.json());
 
 // ==========================================
-// ১. লাইসেন্স কি স্টোরেজ (মেমোরি ও ফাইল ব্যাকআপ)
+// ১. লাইফটাইম কি ও আইপি স্টোরেজ ইঞ্জিন
 // ==========================================
 const KEY_FILE = path.join(__dirname, 'active_keys.json');
 let activeKeys = new Map();
 
+// সার্ভার রিস্টার্ট হলেও যেন কারো কি ডিলিট না হয়
 if (fs.existsSync(KEY_FILE)) {
     try {
         const raw = fs.readFileSync(KEY_FILE, 'utf-8');
@@ -34,10 +35,12 @@ function saveKeysToFile() {
     } catch (e) {}
 }
 
+// ডিফল্ট মাস্টার কি
 if (!activeKeys.has('yt_live_master_2026')) {
     activeKeys.set('yt_live_master_2026', {
-        projectName: 'System Master Project',
+        projectName: 'Master Admin Key',
         projectNumber: '000000',
+        ip: '127.0.0.1',
         createdAt: new Date().toISOString()
     });
     saveKeysToFile();
@@ -101,7 +104,7 @@ function extractId(input) {
 }
 
 // =========================================================
-// ৪. সুপার বুলেটপ্রুফ ইউটিউব স্ক্র্যাপার (No-Block InnerTube + oEmbed)
+// ৪. বুলেটপ্রুফ ইউটিউব স্ক্র্যাপার (InnerTube + oEmbed)
 // =========================================================
 async function scrapeYouTube(videoId) {
     let title = "";
@@ -110,7 +113,7 @@ async function scrapeYouTube(videoId) {
     let views = "N/A";
     let tags = [];
 
-    // [পদ্ধতি ১] - YouTube অফিশিয়াল oEmbed কল (সার্ভার ব্লক হওয়া অসম্ভব)
+    // [পদ্ধতি ১] - YouTube oEmbed (নো ব্লক)
     try {
         const oembedRes = await axios.get(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`, {
             timeout: 5000
@@ -119,11 +122,9 @@ async function scrapeYouTube(videoId) {
             title = oembedRes.data.title || "";
             channel = oembedRes.data.author_name || "";
         }
-    } catch (e) {
-        // oembed ফেইল করলে পরের ধাপে যাবে
-    }
+    } catch (e) {}
 
-    // [পদ্ধতি ২] - YouTube InnerTube Android API (গোপন ট্যাগ ও ডেসক্রিপশন পাওয়ার জন্য)
+    // [পদ্ধতি ২] - YouTube InnerTube Android API
     try {
         const innertubeRes = await axios.post(
             'https://www.youtube.com/youtubei/v1/player',
@@ -156,11 +157,9 @@ async function scrapeYouTube(videoId) {
             tags = details.keywords || [];
             views = details.viewCount ? Number(details.viewCount).toLocaleString('en-US') : "N/A";
         }
-    } catch (e) {
-        // InnerTube ব্লক হলে মেটা ট্যাগ স্ক্র্যাপ চেষ্টা করবে
-    }
+    } catch (e) {}
 
-    // [পদ্ধতি ৩] - সাধারণ HTML স্ক্র্যাপার ব্যাকআপ (যদি ডেসক্রিপশন বা ট্যাগ এখনো খালি থাকে)
+    // [পদ্ধতি ৩] - সাধারণ HTML স্ক্র্যাপার ব্যাকআপ
     if (!description || tags.length === 0) {
         try {
             const htmlRes = await axios.get(`https://www.youtube.com/watch?v=${videoId}`, {
@@ -186,15 +185,12 @@ async function scrapeYouTube(videoId) {
                     tags = kwMatch[1].split(',').map(t => t.trim()).filter(t => t.length > 0);
                 }
             }
-        } catch (e) {
-            // মেটা স্ক্র্যাপ ব্লক হলেও ক্র্যাশ করবে না
-        }
+        } catch (e) {}
     }
 
-    // [নিরাপদ ফলব্যাক] - যদি কোনো কারণে সব স্ক্র্যাপ ফেইল করে, তাও যেন এরর না দেখায়
     if (!title) title = "YouTube Video";
     if (!channel) channel = "YouTube Creator";
-    if (!description) description = "ডেসক্রিপশন সরাসরি দেখতে প্লেয়ারে ভিডিওটি চালু করুন।";
+    if (!description) description = "ডেসক্রিপশন সরাসরি দেখতে ভিডিওটি চালু করুন।";
 
     return {
         videoId,
@@ -225,7 +221,6 @@ app.get('/api/web-extract', async (req, res) => {
         const data = await scrapeYouTube(videoId);
         return res.json({ success: true, data });
     } catch (e) {
-        // কোনো অবস্থাতেই 500 ফেল করবে না, ফলব্যাক অবজেক্ট পাঠাবে
         return res.json({
             success: true,
             data: {
@@ -246,35 +241,61 @@ app.get('/api/web-extract', async (req, res) => {
     }
 });
 
-// ==========================================
-// ৬. API Key জেনারেট করার এন্ডপয়েন্ট
-// ==========================================
+// =========================================================
+// ৬. লাইফটাইম ১-বার নেওয়ার API Key জেনারেটর (ডিটেকশন সিস্টেম)
+// =========================================================
 app.post('/api/v1/generate-key', (req, res) => {
     const { projectName, projectNumber } = req.body;
+
+    // ইউজার আইপি শনাক্তকরণ (Render প্রক্সি আইপি সহ)
+    const clientIp = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
 
     if (!projectName || !projectNumber) {
         return res.status(400).json({
             success: false,
-            message: 'Project Name এবং Project Number দুটোই দেওয়া বাধ্যতামূলক!'
+            message: 'Project Name এবং Project Number দুটোই আবশ্যক!'
         });
     }
 
+    const cleanNumber = String(projectNumber).trim();
+
+    // চেক করা: এই আইপি (IP) বা এই প্রজেক্ট নাম্বার দিয়ে কেউ আগে কি নিয়েছে কি না
+    for (let [existingKey, meta] of activeKeys.entries()) {
+        const sameIp = (meta.ip && meta.ip === clientIp && clientIp !== '127.0.0.1');
+        const sameNumber = (meta.projectNumber && meta.projectNumber === cleanNumber);
+
+        if (sameIp || sameNumber) {
+            // সে ইতিমধ্যে নিয়েছে! নতুন কি আর তৈরি হবে না, পুরোনোটাই রিটার্ন করা হবে
+            return res.json({
+                success: true,
+                alreadyExisted: true,
+                apiKey: existingKey,
+                projectName: meta.projectName,
+                projectNumber: meta.projectNumber,
+                message: 'ডিটেকশন সম্পন্ন: আপনি ইতিমধ্যে আপনার লাইফটাইম API Key সংগ্রহ করেছেন! আপনার পূর্বের কি-টি আজীবনের জন্য সক্রিয় আছে।'
+            });
+        }
+    }
+
+    // প্রথমবার নিলে নতুন পার্মানেন্ট কি জেনারেট করা হবে
     const randomHash = crypto.randomBytes(8).toString('hex');
     const newApiKey = `yt_live_${randomHash}`;
 
     activeKeys.set(newApiKey, {
         projectName: String(projectName).trim(),
-        projectNumber: String(projectNumber).trim(),
+        projectNumber: cleanNumber,
+        ip: clientIp,
         createdAt: new Date().toISOString()
     });
     saveKeysToFile();
 
     return res.json({
         success: true,
+        alreadyExisted: false,
         apiKey: newApiKey,
         projectName: projectName.trim(),
-        projectNumber: projectNumber.trim(),
-        message: 'API Key জেনারেট সম্পন্ন হয়েছে!'
+        projectNumber: cleanNumber,
+        message: 'অভিনন্দন! আপনার পার্মানেন্ট লাইফটাইম API Key জেনারেট হয়েছে। এটি আর কখনো পরিবর্তন বা বাতিল হবে না।'
     });
 });
 
@@ -290,7 +311,7 @@ app.get('/api/v1/videolink', async (req, res) => {
             status: "error",
             code: 401,
             auth: "UNAUTHORIZED",
-            message: "ভুল বা অনুপস্থিত API Key! ওয়েবসাইট থেকে 'Get API Key' বাটনে ক্লিক করে কি তৈরি করুন।"
+            message: "ভুল বা অনুপস্থিত API Key! ওয়েবসাইট থেকে 'Get API Key' বাটনে ক্লিক করে আপনার লাইফটাইম কি সংগ্রহ করুন।"
         });
     }
 
