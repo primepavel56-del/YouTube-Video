@@ -1,0 +1,269 @@
+const express = require('express');
+const axios = require('axios');
+const cors = require('cors');
+const path = require('path');
+const fs = require('fs');
+const crypto = require('crypto');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(cors());
+app.use(express.json());
+
+// ==========================================
+// ১. লাইসেন্স কি স্টোরেজ (মেমোরি ও ফাইল ব্যাকআপ)
+// ==========================================
+const KEY_FILE = path.join(__dirname, 'active_keys.json');
+let activeKeys = new Map();
+
+// সার্ভার রিস্টার্ট হলেও যেন কি না হারায়
+if (fs.existsSync(KEY_FILE)) {
+    try {
+        const raw = fs.readFileSync(KEY_FILE, 'utf-8');
+        const parsed = JSON.parse(raw);
+        activeKeys = new Map(Object.entries(parsed));
+    } catch (e) {
+        activeKeys = new Map();
+    }
+}
+
+function saveKeysToFile() {
+    try {
+        const obj = Object.fromEntries(activeKeys);
+        fs.writeFileSync(KEY_FILE, JSON.stringify(obj, null, 2));
+    } catch (e) {}
+}
+
+// ডিফল্ট মাস্টার কি
+if (!activeKeys.has('yt_live_master_2026')) {
+    activeKeys.set('yt_live_master_2026', {
+        projectName: 'System Master Project',
+        projectNumber: '000000',
+        createdAt: new Date().toISOString()
+    });
+    saveKeysToFile();
+}
+
+// ==========================================
+// ২. অটো ফাইল ডিটেকশন (যেকোনো ফোল্ডারে index.html থাকলেই লোড করবে)
+// ==========================================
+const possibleFolders = [
+    path.join(__dirname),
+    path.join(__dirname, 'public'),
+    path.join(__dirname, 'templates'),
+    path.join(__dirname, 'template'),
+    path.join(__dirname, 'storage'),
+    path.join(__dirname, 'views')
+];
+
+possibleFolders.forEach(folder => {
+    if (fs.existsSync(folder)) {
+        app.use(express.static(folder));
+    }
+});
+
+app.get('/', (req, res) => {
+    const candidateFiles = [
+        path.join(__dirname, 'index.html'),
+        path.join(__dirname, 'public', 'index.html'),
+        path.join(__dirname, 'templates', 'index.html'),
+        path.join(__dirname, 'template', 'index.html'),
+        path.join(__dirname, 'storage', 'index.html'),
+        path.join(__dirname, 'views', 'index.html')
+    ];
+
+    let targetFile = null;
+    for (const file of candidateFiles) {
+        if (fs.existsSync(file)) {
+            targetFile = file;
+            break;
+        }
+    }
+
+    if (targetFile) {
+        return res.sendFile(targetFile);
+    } else {
+        return res.status(404).send(`
+            <div style="font-family:sans-serif; text-align:center; padding:60px; background:#f8fafc; color:#0f172a;">
+                <h2 style="color:#dc2626;">⚠️ index.html পাওয়া যায়নি!</h2>
+                <p>দয়া করে index.html ফাইলটি root, templates অথবা storage ফোল্ডারে রাখুন।</p>
+            </div>
+        `);
+    }
+});
+
+// ৩. ইউটিউব আইডি এক্সট্র্যাক্ট ফাংশন
+function extractId(input) {
+    if (!input) return null;
+    const match = input.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/|youtube\.com\/shorts\/)([^"&?\/\s]{11})/);
+    if (match) return match[1];
+    if (input.length === 11 && /^[a-zA-Z0-9_-]{11}$/.test(input)) return input;
+    return null;
+}
+
+// ৪. কোর স্ক্র্যাপার ইঞ্জিন
+async function scrapeYouTube(videoId) {
+    const ytUrl = `https://www.youtube.com/watch?v=${videoId}`;
+    const response = await axios.get(ytUrl, {
+        headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+            'Accept-Language': 'en-US,en;q=0.9'
+        },
+        timeout: 9000
+    });
+
+    const html = response.data;
+    let tags = [];
+    let title = "";
+    let description = "";
+    let channel = "";
+    let views = "N/A";
+
+    const jsonMatch = html.match(/ytInitialPlayerResponse\s*=\s*({.+?});(?:\s*var\s|\s*<\/script|\n)/s);
+    if (jsonMatch && jsonMatch[1]) {
+        try {
+            const ytData = JSON.parse(jsonMatch[1]);
+            const details = ytData.videoDetails || {};
+            title = details.title || "";
+            description = details.shortDescription || "";
+            tags = details.keywords || [];
+            channel = details.author || "";
+            views = details.viewCount ? Number(details.viewCount).toLocaleString('en-US') : "N/A";
+        } catch (err) {}
+    }
+
+    if (!title) {
+        const titleMatch = html.match(/<meta\s+name="title"\s+content="([^"]*)"/i);
+        title = titleMatch ? titleMatch[1] : "YouTube Video";
+    }
+    if (!description) {
+        const descMatch = html.match(/<meta\s+name="description"\s+content="([^"]*)"/i);
+        description = descMatch ? descMatch[1] : "";
+    }
+    if (tags.length === 0) {
+        const kwMatch = html.match(/<meta\s+name="keywords"\s+content="([^"]*)"/i);
+        if (kwMatch && kwMatch[1]) {
+            tags = kwMatch[1].split(',').map(t => t.trim()).filter(t => t.length > 0);
+        }
+    }
+
+    return {
+        videoId,
+        title,
+        channel: channel || "YouTube Creator",
+        views,
+        thumbnails: {
+            ultra_hd_1080p: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
+            high_quality_720p: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
+            standard_quality: `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`
+        },
+        embedUrl: `https://www.youtube.com/embed/${videoId}`,
+        tags,
+        description
+    };
+}
+
+// ৫. ওয়েবসাইট UI-এর জন্য ফ্রি ডাইরেক্ট এক্সট্র্যাক্টর
+app.get('/api/web-extract', async (req, res) => {
+    const videoId = extractId(req.query.link);
+    if (!videoId) return res.status(400).json({ success: false, message: 'সঠিক YouTube লিংক দিন!' });
+
+    try {
+        const data = await scrapeYouTube(videoId);
+        return res.json({ success: true, data });
+    } catch (e) {
+        return res.status(500).json({ success: false, message: 'ইউটিউব থেকে ডেটা সংগ্রহ করা যায়নি।' });
+    }
+});
+
+// ==========================================
+// ৬. API Key তৈরি করার অফিসিয়াল এন্ডপয়েন্ট
+// ==========================================
+app.post('/api/v1/generate-key', (req, res) => {
+    const { projectName, projectNumber } = req.body;
+
+    if (!projectName || !projectNumber) {
+        return res.status(400).json({
+            success: false,
+            message: 'Project Name এবং Project Number দুটোই দেওয়া বাধ্যতামূলক!'
+        });
+    }
+
+    // ইউনিক প্রফেশনাল ক্রিপ্টোগ্রাফিক কি জেনারেট করা
+    const randomHash = crypto.randomBytes(8).toString('hex');
+    const newApiKey = `yt_live_${randomHash}`;
+
+    // কি সংরক্ষণ
+    activeKeys.set(newApiKey, {
+        projectName: String(projectName).trim(),
+        projectNumber: String(projectNumber).trim(),
+        createdAt: new Date().toISOString()
+    });
+    saveKeysToFile();
+
+    return res.json({
+        success: true,
+        apiKey: newApiKey,
+        projectName: projectName.trim(),
+        projectNumber: projectNumber.trim(),
+        message: 'API Key জেনারেট সম্পন্ন হয়েছে!'
+    });
+});
+
+// ==========================================
+// ৭. প্রটেক্টেড REST API (/api/v1/videolink)
+// ==========================================
+app.get('/api/v1/videolink', async (req, res) => {
+    const apiKey = req.headers['x-api-key'] || req.query.key;
+    const rawInput = req.query.link || req.query.url;
+
+    // কি ভ্যালিডেশন
+    if (!apiKey || !activeKeys.has(apiKey.trim())) {
+        return res.status(401).json({
+            status: "error",
+            code: 401,
+            auth: "UNAUTHORIZED",
+            message: "ভুল বা অনুপস্থিত API Key! ওয়েবসাইট থেকে 'Get API Key' বাটনে ক্লিক করে কি তৈরি করুন।"
+        });
+    }
+
+    if (!rawInput) {
+        return res.status(400).json({
+            status: "error",
+            code: 400,
+            message: "YouTube লিংক দেওয়া হয়নি। ফরম্যাট: /api/v1/videolink?link=URL&key=YOUR_API_KEY"
+        });
+    }
+
+    const videoId = extractId(rawInput);
+    if (!videoId) {
+        return res.status(400).json({
+            status: "error",
+            code: 400,
+            message: "ভুল YouTube ভিডিও লিংক।"
+        });
+    }
+
+    try {
+        const clientMeta = activeKeys.get(apiKey.trim());
+        const data = await scrapeYouTube(videoId);
+
+        return res.json({
+            status: "success",
+            code: 200,
+            authenticatedProject: clientMeta ? clientMeta.projectName : "Authorized Project",
+            data
+        });
+    } catch (error) {
+        return res.status(500).json({
+            status: "error",
+            code: 500,
+            message: "সার্ভার রেসপন্স করতে ব্যর্থ হয়েছে।"
+        });
+    }
+});
+
+app.listen(PORT, () => {
+    console.log(`🚀 সার্ভার রানিং: http://localhost:${PORT}`);
+});

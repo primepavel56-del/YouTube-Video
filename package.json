@@ -1,0 +1,14 @@
+{
+  "name": "youtube-intelligence-pro",
+  "version": "4.0.0",
+  "description": "Professional YouTube Extractor & Secured Developer Key Gateway",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.2",
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  }
+}
