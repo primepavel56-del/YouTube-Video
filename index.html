@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>YouTube Intelligence Suite & Developer Portal</title>
+    <title>YouTube Official Intelligence & Data Suite</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 3D Tilt Library -->
@@ -11,7 +11,7 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 
     <style>
         body {
@@ -25,6 +25,17 @@
             background: #FFFFFF;
             border: 1px solid #E2E8F0;
             box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.04), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+        }
+        /* গোলগাল রাউন্ডেড থাম্বনেইল ও প্রিমিয়াম কার্ভ */
+        .thumb-round-container {
+            border-radius: 2.2rem;
+            padding: 8px;
+            background: #FFFFFF;
+            border: 2px solid #E2E8F0;
+            box-shadow: 0 20px 40px -10px rgba(220, 38, 38, 0.15);
+        }
+        .thumb-round-img {
+            border-radius: 1.8rem;
         }
         .tag-pill {
             background: #F1F5F9;
@@ -43,24 +54,27 @@
 </head>
 <body class="text-slate-900 min-h-screen relative selection:bg-red-500 selection:text-white">
 
-    <!-- Header (Header Name: YouTube) -->
+    <!-- Header (Header Name: YouTube With Official Brand Logo) -->
     <header class="border-b border-slate-200 sticky top-0 z-40 bg-white/95 backdrop-blur-md shadow-sm">
         <div class="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-red-600 to-rose-600 flex items-center justify-center shadow-lg shadow-red-500/20">
-                    <i data-lucide="youtube" class="w-6 h-6 text-white fill-white"></i>
+                <!-- অফিশিয়াল YouTube লোগো আইকন -->
+                <div class="w-12 h-9 bg-[#FF0000] rounded-2xl flex items-center justify-center shadow-lg shadow-red-500/30">
+                    <svg class="w-6 h-6 fill-white" viewBox="0 0 24 24">
+                        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                    </svg>
                 </div>
                 <div>
-                    <h1 class="text-2xl font-black tracking-tight text-slate-900">
-                        YouTube
+                    <h1 class="text-2xl font-black tracking-tight text-slate-900 flex items-center gap-1.5">
+                        YouTube <span class="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-md font-bold uppercase">Suite</span>
                     </h1>
                 </div>
             </div>
 
-            <!-- Header Action Button: Get API Key -->
-            <button onclick="openKeyModal()" class="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-lg shadow-red-500/20 transition flex items-center gap-2">
+            <!-- Get API Key বাটন -->
+            <button onclick="handleKeyButtonClick()" class="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-2xl shadow-lg shadow-red-500/25 transition flex items-center gap-2">
                 <i data-lucide="key" class="w-4 h-4"></i>
-                <span>Get API Key</span>
+                <span id="headerKeyBtnText">Get API Key</span>
             </button>
         </div>
     </header>
@@ -70,23 +84,23 @@
 
         <!-- Hero Section -->
         <div class="max-w-3xl mx-auto text-center mb-12">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-50 border border-red-200 text-red-600 text-xs font-bold mb-4 shadow-sm">
-                <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span> Real Quality Thumbnail & Video Intelligence
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-50 border border-red-200 text-red-600 text-xs font-black mb-4 shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span> Real Quality Thumbnail & Secret Tag Extractor
             </div>
             <h2 class="text-3xl sm:text-5xl font-black tracking-tight mb-4 text-slate-900 leading-tight">
-                যেকোনো ভিডিওর <span class="bg-gradient-to-r from-red-600 to-rose-600 bg-clip-text text-transparent">আসল ট্যাগ ও HD ডেটা</span> বের করুন
+                ভিডিওর <span class="bg-gradient-to-r from-red-600 to-rose-600 bg-clip-text text-transparent">আসল ট্যাগ ও HD ডেটা</span> এক্সট্র্যাক্ট করুন
             </h2>
-            <p class="text-slate-500 text-sm sm:text-base mb-8">লিংক পেস্ট করলেই রিয়েল ১০৮০p থাম্বনেইল, ভিডিও প্লেয়ার, ডেসক্রিপশন এবং ভাইরাল র‍্যাংকিং ট্যাগ চলে আসবে।</p>
+            <p class="text-slate-500 text-sm sm:text-base mb-8">যে কোনো লিঙ্ক দিয়ে মুহূর্তের মধ্যে ফুল রেজোলিউশন গোলগাল থাম্বনেইল, প্লেয়ার, ডেসক্রিপশন এবং ভাইরাল র‍্যাংকিং ট্যাগ পেয়ে যান।</p>
 
             <!-- Search Card -->
-            <div class="light-card p-2.5 rounded-2xl flex flex-col sm:flex-row gap-2.5 transition-all duration-300 shadow-xl shadow-slate-200/50">
+            <div class="light-card p-3 rounded-3xl flex flex-col sm:flex-row gap-2.5 transition-all duration-300 shadow-xl shadow-slate-200/60">
                 <div class="relative flex-1 flex items-center">
                     <i data-lucide="link" class="w-5 h-5 text-slate-400 absolute left-4"></i>
                     <input type="text" id="videoUrl" placeholder="https://www.youtube.com/watch?v=..."
-                           class="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white text-base transition">
+                           class="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 rounded-2xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white text-base transition">
                 </div>
                 <button onclick="fetchData()" id="actionBtn"
-                        class="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-bold px-8 py-3.5 rounded-xl transition duration-200 flex items-center justify-center gap-2 shadow-md shadow-red-500/25">
+                        class="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-bold px-8 py-3.5 rounded-2xl transition duration-200 flex items-center justify-center gap-2 shadow-md shadow-red-500/25">
                     <i data-lucide="sparkles" class="w-4 h-4"></i>
                     <span>এক্সট্র্যাক্ট করুন</span>
                 </button>
@@ -103,11 +117,13 @@
             <div class="light-card p-6 sm:p-8 rounded-3xl">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-3">
                     <div class="flex flex-wrap items-center gap-2.5">
-                        <span class="px-3 py-1 rounded-lg bg-red-100 text-red-700 text-xs font-black uppercase tracking-wider">Title</span>
-                        <span id="channelName" class="text-slate-600 text-sm font-semibold flex items-center gap-1.5 bg-slate-100 px-3 py-1 rounded-lg">
+                        <span class="px-3 py-1 rounded-xl bg-red-100 text-red-700 text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
+                            <i data-lucide="youtube" class="w-3.5 h-3.5 text-red-600"></i> Video Title
+                        </span>
+                        <span id="channelName" class="text-slate-600 text-sm font-semibold flex items-center gap-1.5 bg-slate-100 px-3.5 py-1.5 rounded-xl">
                             <i data-lucide="user-check" class="w-4 h-4 text-slate-500"></i> লোড হচ্ছে...
                         </span>
-                        <span id="viewCount" class="text-slate-600 text-sm font-semibold flex items-center gap-1.5 bg-slate-100 px-3 py-1 rounded-lg">
+                        <span id="viewCount" class="text-slate-600 text-sm font-semibold flex items-center gap-1.5 bg-slate-100 px-3.5 py-1.5 rounded-xl">
                             <i data-lucide="eye" class="w-4 h-4 text-slate-500"></i> N/A Views
                         </span>
                     </div>
@@ -118,38 +134,40 @@
                 <h3 id="videoTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug"></h3>
             </div>
 
-            <!-- 3D Cards Grid -->
+            <!-- Grid: Round Thumbnail & Video Player -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 
-                <!-- 3D Card: Full Real Quality Thumbnail -->
+                <!-- গোলগাল রাউন্ড শেপ থাম্বনেইল (Super Rounded 3D) -->
                 <div class="light-card p-6 rounded-3xl tilt-box" data-tilt data-tilt-max="5">
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center gap-2">
-                            <div class="w-8 h-8 rounded-lg bg-red-100 flex items-center justify-center text-red-600">
+                            <div class="w-8 h-8 rounded-xl bg-red-100 flex items-center justify-center text-red-600">
                                 <i data-lucide="image" class="w-4 h-4"></i>
                             </div>
                             <h4 class="font-extrabold text-slate-900 text-lg">Real Quality Thumbnail</h4>
                         </div>
                         <a id="downloadMax" href="#" target="_blank"
-                           class="text-xs bg-red-600 hover:bg-red-700 text-white font-bold px-3.5 py-2 rounded-xl shadow-md shadow-red-500/20 transition flex items-center gap-1.5">
+                           class="text-xs bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2 rounded-xl shadow-md shadow-red-500/20 transition flex items-center gap-1.5">
                             <i data-lucide="download" class="w-3.5 h-3.5"></i> 1080p Ultra HD
                         </a>
                     </div>
-                    <div class="relative w-full rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 aspect-video shadow-inner">
-                        <img id="thumbImg" src="" alt="Thumbnail" class="w-full h-full object-cover">
+                    
+                    <!-- Round Container -->
+                    <div class="thumb-round-container relative aspect-video overflow-hidden">
+                        <img id="thumbImg" src="" alt="Thumbnail" class="thumb-round-img w-full h-full object-cover shadow-sm">
                     </div>
                 </div>
 
-                <!-- 3D Card: Video Player Embed -->
+                <!-- Video Player Embed -->
                 <div class="light-card p-6 rounded-3xl tilt-box" data-tilt data-tilt-max="5">
                     <div class="flex items-center gap-2 mb-4">
-                        <div class="w-8 h-8 rounded-lg bg-red-100 flex items-center justify-center text-red-600">
+                        <div class="w-8 h-8 rounded-xl bg-red-100 flex items-center justify-center text-red-600">
                             <i data-lucide="play-circle" class="w-4 h-4"></i>
                         </div>
                         <h4 class="font-extrabold text-slate-900 text-lg">ভিডিও প্লেয়ার</h4>
                     </div>
-                    <div class="relative w-full rounded-2xl overflow-hidden border border-slate-200 bg-black aspect-video shadow-lg">
-                        <iframe id="videoIframe" class="w-full h-full" src="" frameborder="0" allowfullscreen></iframe>
+                    <div class="thumb-round-container relative aspect-video overflow-hidden bg-black">
+                        <iframe id="videoIframe" class="thumb-round-img w-full h-full" src="" frameborder="0" allowfullscreen></iframe>
                     </div>
                 </div>
 
@@ -162,10 +180,10 @@
                         <h4 class="text-lg font-black text-slate-900 flex items-center gap-2">
                             <i data-lucide="tags" class="w-5 h-5 text-amber-500"></i> ভিডিও ট্যাগসমূহ (Viral Tags)
                         </h4>
-                        <p class="text-slate-500 text-xs mt-1">ক্লিক করে যেকোনো নির্দিষ্ট ট্যাগ কপি করুন:</p>
+                        <p class="text-slate-500 text-xs mt-1">ক্লিক করে যেকোনো ট্যাগ কপি করুন:</p>
                     </div>
                     <button onclick="copyAllTags()" class="text-xs bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-4 py-2.5 rounded-xl font-bold flex items-center gap-2 transition self-start sm:self-auto">
-                        <i data-lucide="copy-check" class="w-4 h-4 text-red-600"></i> সব ট্যাগ কপি করুন
+                        <i data-lucide="copy-check" class="w-4 h-4 text-red-600"></i> সব ট্যাগ একসাথে কপি
                     </button>
                 </div>
                 <div id="tagsList" class="flex flex-wrap gap-2"></div>
@@ -191,7 +209,7 @@
     </main>
 
     <!-- ============================================== -->
-    <!-- GET API KEY CONSOLE (PROJECT NAME & NUMBER)    -->
+    <!-- GET API KEY MODAL (ONE-TIME LIFETIME DETECTOR)  -->
     <!-- ============================================== -->
     <div id="keyModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="light-card max-w-xl w-full rounded-3xl p-6 sm:p-8 relative shadow-2xl animate-in fade-in zoom-in duration-200 max-h-[92vh] overflow-y-auto">
@@ -199,29 +217,34 @@
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
 
-            <!-- Step 1: Input Form -->
+            <!-- Step 1: Input Form (প্রথমবার আসলে দেখাবে) -->
             <div id="keyFormStep">
                 <div class="flex items-center gap-3 mb-4">
                     <div class="w-12 h-12 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center shadow-inner">
                         <i data-lucide="key" class="w-6 h-6"></i>
                     </div>
                     <div>
-                        <h3 class="text-xl font-black text-slate-900">Developer API Console</h3>
-                        <p class="text-slate-500 text-xs">আপনার প্রজেক্টের জন্য ইনস্ট্যান্ট API Key তৈরি করুন</p>
+                        <h3 class="text-xl font-black text-slate-900">Developer API Key</h3>
+                        <p class="text-slate-500 text-xs">একবার জেনারেট করলে সারাজীবনের জন্য স্থায়ী থাকবে</p>
                     </div>
                 </div>
 
                 <div class="space-y-4 my-6">
                     <div>
                         <label class="block text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">Project Name (প্রজেক্টের নাম):</label>
-                        <input type="text" id="modalProjectName" placeholder="উদাঃ YouTube Downloader App / My Bot"
+                        <input type="text" id="modalProjectName" placeholder="যেমন: YouTube Bot / App"
                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white transition">
                     </div>
                     <div>
                         <label class="block text-slate-700 text-xs font-bold uppercase tracking-wider mb-1.5">Project Number / Phone (প্রজেক্ট বা ফোন নাম্বার):</label>
-                        <input type="text" id="modalProjectNumber" placeholder="উদাঃ 102938 অথবা 017XXXXXXXX"
+                        <input type="text" id="modalProjectNumber" placeholder="যেমন: 102938 বা 017XXXXXXXX"
                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white transition">
                     </div>
+                </div>
+
+                <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl mb-4 text-xs text-amber-800 flex items-start gap-2">
+                    <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                    <span><strong>সতর্কতা:</strong> আপনি এই ওয়েবসাইট থেকে মাত্র <strong>১ বার</strong> কি নিতে পারবেন। এই কি-টি আজীবনের জন্য সক্রিয় থাকবে এবং কখনো ডিলিট হবে না।</span>
                 </div>
 
                 <p id="modalError" class="text-rose-600 text-xs font-semibold mb-4 hidden"></p>
@@ -229,25 +252,24 @@
                 <button onclick="generateApiKey()" id="modalGenBtn"
                         class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-lg transition">
                     <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
-                    <span>Generate API Key</span>
+                    <span>Generate Permanent Key</span>
                 </button>
             </div>
 
-            <!-- Step 2: Secret API Key Display (Generated State) -->
+            <!-- Step 2: Key Display (যদি আগে নিয়ে থাকে বা নতুন নেয়) -->
             <div id="keyResultStep" class="hidden">
                 <div class="text-center mb-6">
-                    <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-2 shadow-inner">
-                        <i data-lucide="check-circle" class="w-6 h-6"></i>
+                    <div id="statusIconBox" class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-2 shadow-inner">
+                        <i data-lucide="shield-check" class="w-6 h-6"></i>
                     </div>
-                    <h3 class="text-xl font-black text-slate-900">API Key Generated!</h3>
-                    <p class="text-slate-500 text-xs">আপনার প্রজেক্টের জন্য ভ্যালিড লাইভ কি চালু করা হয়েছে</p>
+                    <h3 id="resultTitle" class="text-xl font-black text-slate-900">API Key Active!</h3>
+                    <p id="resultSubtitle" class="text-slate-500 text-xs mt-1">আপনার আজীবন মেয়াদের আনলিমিটেড লাইসেন্স কি</p>
                 </div>
 
-                <!-- Generated API Key Box -->
                 <div class="space-y-4">
                     <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
                         <div class="flex justify-between items-center mb-1">
-                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Your Live API Key:</span>
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Your Permanent API Key:</span>
                             <button onclick="copyGeneratedKey()" class="text-xs text-red-600 font-bold hover:underline flex items-center gap-1">
                                 <i data-lucide="copy" class="w-3 h-3"></i> কপি
                             </button>
@@ -259,7 +281,7 @@
                     <div class="bg-slate-900 text-slate-100 p-4 rounded-2xl">
                         <div class="flex justify-between items-center mb-2">
                             <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Your Personal Endpoint:
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Your Secured Endpoint:
                             </span>
                             <button onclick="copyGeneratedEndpoint()" class="text-xs bg-white/10 hover:bg-white/20 text-white px-2.5 py-1 rounded-lg font-bold flex items-center gap-1">
                                 <i data-lucide="copy" class="w-3 h-3"></i> কপি
@@ -271,7 +293,7 @@
                     <a id="testApiBtn" href="#" target="_blank"
                        class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 shadow-md transition text-sm">
                         <i data-lucide="external-link" class="w-4 h-4"></i>
-                        <span>ব্রাউজারে লাইভ API টেস্ট করুন</span>
+                        <span>ব্রাউজারে লাইভ টেস্ট করুন</span>
                     </a>
                 </div>
             </div>
@@ -294,6 +316,14 @@
         });
 
         const currentOrigin = window.location.origin;
+
+        // চেক করা ইউজার ইতিমধ্যে কোনো কি সেভ করে রেখেছে কি না
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedKey = localStorage.getItem('yt_permanent_api_key');
+            if (savedKey) {
+                document.getElementById('headerKeyBtnText').innerText = "My API Key";
+            }
+        });
 
         function parseYouTubeId(url) {
             const match = url.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/|youtube\.com\/shorts\/)([^"&?\/\s]{11})/);
@@ -336,7 +366,7 @@
                 document.getElementById('channelName').innerHTML = `<i data-lucide="user-check" class="w-4 h-4 text-slate-500"></i> ${data.channel}`;
                 document.getElementById('viewCount').innerHTML = `<i data-lucide="eye" class="w-4 h-4 text-slate-500"></i> ${data.views} Views`;
 
-                // ২. থাম্বনেইল
+                // ২. গোলগাল রাউন্ড থাম্বনেইল
                 const thumb = document.getElementById('thumbImg');
                 thumb.src = data.thumbnails.ultra_hd_1080p;
                 thumb.onerror = () => { thumb.src = data.thumbnails.high_quality_720p; };
@@ -380,8 +410,22 @@
         }
 
         // ==========================================
-        // KEY GENERATOR LOGIC
+        // KEY BUTTON & GENERATION LOGIC
         // ==========================================
+        function handleKeyButtonClick() {
+            const savedKey = localStorage.getItem('yt_permanent_api_key');
+            if (savedKey) {
+                // ব্রাউজারে আগে থেকেই কি পাওয়া গেছে, দ্বিতীয়বার ইনপুট ছাড়াই কি শো করবে
+                showExistingKeyUI(savedKey, "আপনার লাইফটাইম সক্রিয় API Key (আগে সংগৃহীত)");
+                openKeyModal();
+            } else {
+                // প্রথমবার হলে ইনপুট ফর্ম দেখাবে
+                document.getElementById('keyFormStep').classList.remove('hidden');
+                document.getElementById('keyResultStep').classList.add('hidden');
+                openKeyModal();
+            }
+        }
+
         async function generateApiKey() {
             const pName = document.getElementById('modalProjectName').value.trim();
             const pNumber = document.getElementById('modalProjectNumber').value.trim();
@@ -397,7 +441,7 @@
             }
 
             btn.disabled = true;
-            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> <span>জেনারেট হচ্ছে...</span>`;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> <span>যাচাই করা হচ্ছে...</span>`;
             lucide.createIcons();
 
             try {
@@ -412,26 +456,38 @@
                     throw new Error(data.message || "কি তৈরি করতে সমস্যা হয়েছে");
                 }
 
-                // কি শো করা
-                document.getElementById('displayApiKey').innerText = data.apiKey;
-                
-                // পার্সোনালাইজড লাইভ টেস্ট এন্ডপয়েন্ট
-                const sampleEndpoint = `${currentOrigin}/api/v1/videolink?link=https://www.youtube.com/watch?v=dQw4w9WgXcQ&key=${data.apiKey}`;
-                document.getElementById('displayEndpoint').innerText = sampleEndpoint;
-                document.getElementById('testApiBtn').href = sampleEndpoint;
+                // ডিভাইসে লাইফটাইমের জন্য সেভ করে রাখা
+                localStorage.setItem('yt_permanent_api_key', data.apiKey);
+                document.getElementById('headerKeyBtnText').innerText = "My API Key";
 
-                document.getElementById('keyFormStep').classList.add('hidden');
-                document.getElementById('keyResultStep').classList.remove('hidden');
-                lucide.createIcons();
+                if (data.alreadyExisted) {
+                    showExistingKeyUI(data.apiKey, "ডিটেক্টেড: আপনি পূর্বে এই কি-টি নিয়েছেন!");
+                } else {
+                    showExistingKeyUI(data.apiKey, "নতুন পার্মানেন্ট কি সফলভাবে চালু হয়েছে!");
+                }
 
             } catch (err) {
                 errorEl.innerText = err.message;
                 errorEl.classList.remove('hidden');
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i> <span>Generate API Key</span>`;
+                btn.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i> <span>Generate Permanent Key</span>`;
                 lucide.createIcons();
             }
+        }
+
+        function showExistingKeyUI(apiKey, subtitle) {
+            document.getElementById('displayApiKey').innerText = apiKey;
+            
+            const sampleEndpoint = `${currentOrigin}/api/v1/videolink?link=https://www.youtube.com/watch?v=dQw4w9WgXcQ&key=${apiKey}`;
+            document.getElementById('displayEndpoint').innerText = sampleEndpoint;
+            document.getElementById('testApiBtn').href = sampleEndpoint;
+
+            document.getElementById('resultSubtitle').innerText = subtitle;
+
+            document.getElementById('keyFormStep').classList.add('hidden');
+            document.getElementById('keyResultStep').classList.remove('hidden');
+            lucide.createIcons();
         }
 
         function copyGeneratedKey() {
